@@ -9,3 +9,84 @@ body {
   color: #0f172a;
   background-color: #f8fafc;
 }
+
+/* ── Intelligence page themes ─────────────────────────────────────── */
+
+/* Default: Intel Terminal (Pip-Boy green) */
+[data-theme="intel"],
+:root {
+  --intel-bg:          #0a1a12;
+  --intel-bg2:         #0d2018;
+  --intel-panel:       rgba(5, 15, 10, 0.92);
+  --intel-border:      rgba(74, 222, 128, 0.18);
+  --intel-border2:     rgba(74, 222, 128, 0.08);
+  --intel-accent:      #4ade80;
+  --intel-accent2:     rgba(74, 222, 128, 0.5);
+  --intel-text-dim:    rgba(134, 239, 172, 0.6);
+  --intel-text-dim2:   rgba(74, 222, 128, 0.35);
+  --intel-go-bg:       rgba(34, 197, 94, 0.15);
+  --intel-go-color:    #86efac;
+  --intel-go-border:   rgba(34, 197, 94, 0.3);
+  --intel-skip-bg:     rgba(239, 68, 68, 0.12);
+  --intel-skip-color:  #fca5a5;
+  --intel-skip-border: rgba(239, 68, 68, 0.25);
+  --intel-score-high:  linear-gradient(180deg, #4ade80, rgba(74, 222, 128, 0.2));
+  --intel-score-mid:   linear-gradient(180deg, #f59e0b, rgba(245, 158, 11, 0.2));
+  --intel-score-low:   linear-gradient(180deg, rgba(239,68,68,0.7), rgba(239,68,68,0.15));
+  --intel-font:        'SF Mono', 'Fira Code', 'Menlo', monospace;
+  --intel-glow:        0 0 24px rgba(74, 222, 128, 0.08);
+  --intel-toggle-active:        rgba(74, 222, 128, 0.15);
+  --intel-toggle-active-border: rgba(74, 222, 128, 0.5);
+}
+
+/* Tank: Deep Ocean blue */
+[data-theme="tank"] {
+  --intel-bg:          #071a2e;
+  --intel-bg2:         #0d2a45;
+  --intel-panel:       rgba(14, 42, 68, 0.92);
+  --intel-border:      rgba(56, 189, 248, 0.2);
+  --intel-border2:     rgba(56, 189, 248, 0.08);
+  --intel-accent:      #38bdf8;
+  --intel-accent2:     rgba(56, 189, 248, 0.5);
+  --intel-text-dim:    rgba(125, 211, 252, 0.6);
+  --intel-text-dim2:   rgba(56, 189, 248, 0.35);
+  --intel-go-bg:       rgba(34, 197, 94, 0.15);
+  --intel-go-color:    #86efac;
+  --intel-go-border:   rgba(34, 197, 94, 0.3);
+  --intel-skip-bg:     rgba(239, 68, 68, 0.12);
+  --intel-skip-color:  #fca5a5;
+  --intel-skip-border: rgba(239, 68, 68, 0.25);
+  --intel-score-high:  linear-gradient(180deg, #38bdf8, rgba(56, 189, 248, 0.2));
+  --intel-score-mid:   linear-gradient(180deg, #f59e0b, rgba(245, 158, 11, 0.2));
+  --intel-score-low:   linear-gradient(180deg, rgba(239,68,68,0.7), rgba(239,68,68,0.15));
+  --intel-font:        -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --intel-glow:        0 0 24px rgba(56, 189, 248, 0.08);
+  --intel-toggle-active:        rgba(56, 189, 248, 0.12);
+  --intel-toggle-active-border: rgba(56, 189, 248, 0.5);
+}
+
+/* Tide: Bioluminescent purple */
+[data-theme="tide"] {
+  --intel-bg:          #0f0c2e;
+  --intel-bg2:         #1a1040;
+  --intel-panel:       rgba(10, 8, 30, 0.92);
+  --intel-border:      rgba(139, 92, 246, 0.2);
+  --intel-border2:     rgba(139, 92, 246, 0.08);
+  --intel-accent:      #a78bfa;
+  --intel-accent2:     rgba(139, 92, 246, 0.5);
+  --intel-text-dim:    rgba(196, 181, 253, 0.6);
+  --intel-text-dim2:   rgba(139, 92, 246, 0.35);
+  --intel-go-bg:       rgba(34, 197, 94, 0.12);
+  --intel-go-color:    #86efac;
+  --intel-go-border:   rgba(34, 197, 94, 0.25);
+  --intel-skip-bg:     rgba(239, 68, 68, 0.12);
+  --intel-skip-color:  #fca5a5;
+  --intel-skip-border: rgba(239, 68, 68, 0.25);
+  --intel-score-high:  linear-gradient(180deg, #a78bfa, rgba(139, 92, 246, 0.2));
+  --intel-score-mid:   linear-gradient(180deg, #f59e0b, rgba(245, 158, 11, 0.2));
+  --intel-score-low:   linear-gradient(180deg, rgba(239,68,68,0.7), rgba(239,68,68,0.15));
+  --intel-font:        -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  --intel-glow:        0 0 24px rgba(139, 92, 246, 0.1);
+  --intel-toggle-active:        rgba(139, 92, 246, 0.12);
+  --intel-toggle-active-border: rgba(139, 92, 246, 0.5);
+}
