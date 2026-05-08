@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from db.database import init_db
-from routers import scan, market, journal, portfolio
+from routers import scan, market, journal, portfolio, intelligence
 
 # Load .env if present (local development convenience)
 try:
@@ -40,6 +40,7 @@ app.include_router(scan.router)
 app.include_router(market.router)
 app.include_router(journal.router)
 app.include_router(portfolio.router)
+app.include_router(intelligence.router)
 
 
 @app.on_event("startup")
