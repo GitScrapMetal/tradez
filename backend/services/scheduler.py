@@ -19,6 +19,11 @@ import pytz
 from apscheduler.schedulers.background import BackgroundScheduler
 from apscheduler.triggers.cron import CronTrigger
 
+from services.scanner import run_scan_service
+from services.notifications import send_scan_alert
+from services import run_logger
+from services.critic import evaluate_signals
+
 logger = logging.getLogger(__name__)
 
 ET = pytz.timezone("America/New_York")
@@ -29,6 +34,7 @@ MARKET_CLOSE = dt_time(16, 0)
 MIN_SCORE = float(os.environ.get("SCAN_ALERT_MIN_SCORE", "0.65"))
 MIN_GRADE = os.environ.get("SCAN_ALERT_MIN_GRADE", "A").upper()
 UNIVERSE = os.environ.get("SCAN_UNIVERSE", "top_momentum")
+ALERT_MAX_SIGNALS = int(os.environ.get("SCAN_ALERT_MAX_SIGNALS", "5"))
 
 _scheduler: BackgroundScheduler | None = None
 
@@ -43,7 +49,7 @@ def _is_market_hours() -> bool:
 
 def run_scheduled_scan(label: str = "hourly") -> None:
     """
-    Core scan job: fetch setups and dispatch alerts for high-quality ones.
+    Core scan job: fetch setups, run LLM critic, dispatch alerts for approved signals.
     Skips silently if outside market hours.
     """
     if not _is_market_hours():
@@ -51,10 +57,10 @@ def run_scheduled_scan(label: str = "hourly") -> None:
         return
 
     logger.info("[scheduler] Running %s scan (universe=%s)...", label, UNIVERSE)
-    try:
-        from services.scanner import run_scan_service
-        from services.notifications import send_scan_alert
+    import time as _time
+    t0 = _time.time()
 
+    try:
         result = run_scan_service(
             universe=UNIVERSE,
             strategies={
@@ -76,29 +82,42 @@ def run_scheduled_scan(label: str = "hourly") -> None:
         market_ctx = result.get("market_context", {})
         stats = result.get("scan_stats", {})
 
-        logger.info(
-            "[scheduler] Scan complete — checked %d tickers, found %d setups in %.1fs",
-            stats.get("scanned", 0),
-            stats.get("found", 0),
-            stats.get("elapsed_seconds", 0),
-        )
+        # Open scan run log
+        scan_run_id = run_logger.open_scan_run(label, market_ctx, UNIVERSE)
+        run_logger.write_candidates(scan_run_id, setups)
 
-        # Filter to alert-worthy setups
-        grade_ok = {"A"} if MIN_GRADE == "A" else {"A", "B"}
-        favorable = [
-            s for s in setups
-            if s.get("composite_score", 0) >= MIN_SCORE
-            and s.get("grade", "B") in grade_ok
+        # LLM critic evaluation
+        verdicts = evaluate_signals(scan_run_id, setups, market_ctx)
+
+        # Filter to critic-approved signals
+        approved = [
+            s for s, v in zip(setups, verdicts)
+            if v.get("verdict") == "go"
         ]
 
-        if favorable:
-            logger.info("[scheduler] Sending alert for %d favorable setup(s).", len(favorable))
-            send_scan_alert(favorable[:5], market_ctx)
+        elapsed = _time.time() - t0
+        run_logger.close_scan_run(
+            scan_run_id,
+            alerted_n=len(approved),
+            suppressed_n=len(verdicts) - len(approved),
+            elapsed_s=round(elapsed, 1),
+        )
+
+        logger.info(
+            "[scheduler] Scan complete — checked %d tickers, found %d setups, "
+            "%d approved by critic, %d suppressed (%.1fs)",
+            stats.get("scanned", 0),
+            stats.get("found", 0),
+            len(approved),
+            len(verdicts) - len(approved),
+            elapsed,
+        )
+
+        if approved:
+            logger.info("[scheduler] Sending alert for %d approved setup(s).", len(approved))
+            send_scan_alert(approved[:ALERT_MAX_SIGNALS], market_ctx)
         else:
-            logger.info(
-                "[scheduler] No alert-worthy setups (threshold=%.2f, grade=%s).",
-                MIN_SCORE, MIN_GRADE,
-            )
+            logger.info("[scheduler] No alert-worthy setups after critic evaluation.")
 
     except Exception:
         logger.exception("[scheduler] Scan job failed")
@@ -130,6 +149,24 @@ def start_scheduler() -> BackgroundScheduler:
         lambda: run_scheduled_scan("eod"),
         CronTrigger(day_of_week="mon-fri", hour="15", minute="45", timezone=ET),
         id="scan_eod",
+        replace_existing=True,
+    )
+
+    from services import outcome_resolver, feedback as feedback_svc
+
+    # Nightly outcome resolver — 9 PM ET Mon-Fri
+    sched.add_job(
+        outcome_resolver.resolve_outcomes,
+        CronTrigger(day_of_week="mon-fri", hour=21, minute=0, timezone=ET),
+        id="resolve_outcomes",
+        replace_existing=True,
+    )
+
+    # Weekly performance summary — Monday 6 AM ET
+    sched.add_job(
+        feedback_svc.generate_weekly_summary,
+        CronTrigger(day_of_week="mon", hour=6, minute=0, timezone=ET),
+        id="weekly_summary",
         replace_existing=True,
     )
 
