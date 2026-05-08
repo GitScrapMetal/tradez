@@ -9,6 +9,11 @@ apscheduler>=3.10.0
 pytz>=2024.1
 # Local dev convenience
 python-dotenv>=1.0.0
-# Notifications (safe to include — gracefully skipped if not configured)
+# Notifications
 sendgrid>=6.11.0
 twilio>=8.0.0
+# LLM critic
+anthropic>=0.25.0
+# Testing
+pytest>=7.4.0
+httpx>=0.24.0
