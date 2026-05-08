@@ -1,10 +1,11 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BarChart3, BookOpen, GraduationCap, History, PieChart } from "lucide-react";
+import { BarChart3, BookOpen, GraduationCap, History, PieChart, Activity } from "lucide-react";
 import { ScannerPage } from "../../pages/ScannerPage";
 import { JournalPage } from "../../pages/JournalPage";
 import { PortfolioPage } from "../../pages/PortfolioPage";
 import { HistoricalPage } from "../../pages/HistoricalPage";
 import { GuidePage } from "../../pages/GuidePage";
+import { IntelligencePage } from "../../pages/IntelligencePage";
 
 const TABS = [
   { path: "/", label: "Scanner", icon: BarChart3 },
@@ -12,6 +13,7 @@ const TABS = [
   { path: "/portfolio", label: "Portfolio", icon: PieChart },
   { path: "/historical", label: "Historical", icon: History },
   { path: "/guide", label: "Guide", icon: GraduationCap },
+  { path: "/intelligence", label: "Intelligence", icon: Activity },
 ] as const;
 
 export function MainLayout() {
@@ -20,7 +22,7 @@ export function MainLayout() {
   const activeTab = (() => {
     if (path === "/") return "scanner";
     const tab = path.slice(1).split("/")[0];
-    return ["journal", "portfolio", "historical", "guide"].includes(tab)
+    return ["journal", "portfolio", "historical", "guide", "intelligence"].includes(tab)
       ? tab
       : "scanner";
   })();
@@ -69,6 +71,9 @@ export function MainLayout() {
         </div>
         <div className={activeTab === "guide" ? "block" : "hidden"}>
           <GuidePage />
+        </div>
+        <div className={activeTab === "intelligence" ? "block" : "hidden"}>
+          <IntelligencePage />
         </div>
       </main>
     </div>
