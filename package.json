@@ -1,0 +1,9 @@
+{
+  "name": "swingscanner-react",
+  "private": true,
+  "scripts": {
+    "start": "bash run.sh",
+    "backend": "cd backend && PYTHONPATH=. .venv/bin/python -m uvicorn main:app --reload",
+    "frontend": "cd frontend && npm run dev"
+  }
+}

@@ -1,0 +1,14 @@
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+backend/.venv
+backend/db/trades.db
+frontend/node_modules
+frontend/dist
+.git
+.gitignore
+*.md
+.env
+.env.*
+!.env.example
